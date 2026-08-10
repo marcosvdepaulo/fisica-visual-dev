@@ -16,8 +16,10 @@
   --color-text-primary: #f8fafc;
   --color-text-secondary: #cbd5e1;
   --color-text-muted: #94a3b8;
+  --color-focus: #99f6e4;
 
-  /* Physics semantics */
+  /* Physics semantics — provisional until exercised by real experiences */
+  /* Currently exercised: velocity and flow */
   --color-pressure: #38bdf8;
   --color-velocity: #34d399;
   --color-flow: #22d3ee;
@@ -44,6 +46,10 @@
   --text-2xl: 1.5rem;
   --text-3xl: clamp(2rem, 6vw, 3.6rem);
 
+  --leading-body: 1.6;
+  --leading-tight: 1.15;
+  --leading-data: 1.2;
+
   /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -68,6 +74,14 @@
   --duration-normal: 220ms;
   --ease-standard: cubic-bezier(.2, .8, .2, 1);
 
+  /* Interaction */
+  --focus-width: 3px;
+  --focus-offset: 3px;
+  --control-target-min: 2.75rem;
+  --opacity-disabled: 0.55;
+
   /* Layout */
   --content-max: 1180px;
+  --reading-max: 70ch;
+  --page-gutter: clamp(1rem, 4vw, 2rem);
 }
