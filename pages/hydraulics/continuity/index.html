@@ -6,39 +6,30 @@
   <title>Continuidade — Física Visual</title>
   <link rel="stylesheet" href="../../../styles/base.css" />
   <style>
-    main { padding: var(--space-7) 0 var(--space-8); }
-    .hero { max-width: 760px; margin-bottom: var(--space-6); }
-    .hero p { color: var(--color-text-secondary); font-size: var(--text-lg); }
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(280px, .8fr);
-      gap: var(--space-5);
-      align-items: start;
-    }
     .formula { margin-top: var(--space-4); color: var(--color-text-secondary); }
     .formula code { color: var(--color-flow); font: 700 var(--text-base)/1.4 var(--font-mono); }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <main class="container">
-    <header class="hero">
-      <p class="eyebrow">Vertical slice · Sprint 1</p>
+  <main class="container experience-page">
+    <header class="experience-header">
+      <p class="eyebrow">Hidráulica · Continuidade</p>
       <h1>Equação da Continuidade</h1>
-      <p>
-        Uma prova técnica mínima para validar a separação entre estado, modelo físico e representação visual.
+      <p class="experience-header__intro">
+        Investigue como mudanças no diâmetro de um tubo alteram a velocidade do fluido e observe a conservação da vazão.
       </p>
     </header>
 
-    <section class="grid" aria-label="Experiência de continuidade">
-      <article class="surface panel">
-        <h2>Visualização</h2>
+    <section class="experience-workspace" aria-label="Experiência de continuidade">
+      <article class="surface panel experience-visualization" aria-labelledby="visualization-title">
+        <h2 class="experience-region__title" id="visualization-title">Visualização</h2>
+        <p class="experience-action">Ajuste as variáveis e observe o que muda.</p>
         <canvas class="visualization-stage" id="flow-canvas" aria-label="Representação esquemática de um escoamento em tubo com mudança de diâmetro"></canvas>
         <p class="visualization-note">A largura do tubo representa o diâmetro. As setas representam qualitativamente a velocidade média.</p>
       </article>
 
-      <aside class="surface panel">
-        <h2>Variáveis</h2>
+      <aside class="surface panel experience-exploration" aria-labelledby="variables-title">
+        <h2 class="experience-region__title" id="variables-title">Variáveis</h2>
         <div class="variable-controls">
           <label class="variable-control">
             <span class="variable-control__header"><span id="diameter1-label"></span><strong class="variable-control__value" id="d1-value"></strong></span>
@@ -56,10 +47,13 @@
           </label>
         </div>
 
-        <div class="result-grid">
-          <div class="result-item"><span class="result-item__label">Velocidade 2</span><strong class="result-item__value" id="velocity2"></strong></div>
-          <div class="result-item"><span class="result-item__label">Vazão</span><strong class="result-item__value" id="flow-rate"></strong></div>
-        </div>
+        <section class="experience-results" aria-labelledby="results-title">
+          <h3 class="experience-region__title" id="results-title">Resultados</h3>
+          <div class="result-grid">
+            <div class="result-item"><span class="result-item__label">Velocidade 2</span><strong class="result-item__value" id="velocity2"></strong></div>
+            <div class="result-item"><span class="result-item__label">Vazão</span><strong class="result-item__value" id="flow-rate"></strong></div>
+          </div>
+        </section>
 
         <p class="formula"><code>A₁v₁ = A₂v₂ = Q</code></p>
       </aside>

@@ -1,1 +1,75 @@
+.experience-page {
+  padding-block: var(--space-5) var(--space-8);
+}
 
+.experience-header {
+  max-width: var(--reading-max);
+  margin-bottom: var(--space-5);
+}
+
+.experience-header__intro {
+  max-width: var(--reading-max);
+  margin-bottom: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-lg);
+}
+
+.experience-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.experience-visualization,
+.experience-exploration {
+  min-width: 0;
+}
+
+.experience-region__title {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.experience-action {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.experience-visualization .visualization-stage {
+  height: clamp(12rem, 56vw, 15rem);
+}
+
+.experience-results {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.experience-results .result-grid {
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 52rem) {
+  .experience-page {
+    padding-top: var(--space-7);
+  }
+
+  .experience-header {
+    margin-bottom: var(--space-6);
+  }
+
+  .experience-workspace {
+    grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 0.72fr);
+  }
+
+  .experience-visualization .visualization-stage {
+    height: clamp(20rem, 42vw, 24rem);
+  }
+}
