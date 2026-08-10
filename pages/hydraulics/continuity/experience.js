@@ -1,10 +1,16 @@
 import { createState } from '../../../js/core/state.js';
+import { createResponsiveCanvas } from '../../../js/core/canvas.js';
+import { bindSlider } from '../../../js/components/slider.js';
 import { continuityFromDiameters } from '../../../js/physics/hydraulics/continuity.js';
+import { continuityExperienceConfig } from './config.js';
 
 const elements = {
   diameter1: document.querySelector('#diameter1'),
   velocity1: document.querySelector('#velocity1'),
   diameter2: document.querySelector('#diameter2'),
+  diameter1Label: document.querySelector('#diameter1-label'),
+  velocity1Label: document.querySelector('#velocity1-label'),
+  diameter2Label: document.querySelector('#diameter2-label'),
   d1Value: document.querySelector('#d1-value'),
   v1Value: document.querySelector('#v1-value'),
   d2Value: document.querySelector('#d2-value'),
@@ -13,51 +19,54 @@ const elements = {
   canvas: document.querySelector('#flow-canvas'),
 };
 
+const controls = {
+  diameter1: { input: elements.diameter1, label: elements.diameter1Label, output: elements.d1Value, decimals: 2 },
+  velocity1: { input: elements.velocity1, label: elements.velocity1Label, output: elements.v1Value, decimals: 1 },
+  diameter2: { input: elements.diameter2, label: elements.diameter2Label, output: elements.d2Value, decimals: 2 },
+};
+
+for (const [key, control] of Object.entries(controls)) {
+  const variable = continuityExperienceConfig.variables[key];
+  control.label.textContent = variable.label;
+  control.input.min = String(variable.min);
+  control.input.max = String(variable.max);
+  control.input.step = String(variable.step);
+  control.input.value = String(variable.initial);
+}
+
 const state = createState({
-  diameter1: Number(elements.diameter1.value),
-  velocity1: Number(elements.velocity1.value),
-  diameter2: Number(elements.diameter2.value),
+  diameter1: continuityExperienceConfig.variables.diameter1.initial,
+  velocity1: continuityExperienceConfig.variables.velocity1.initial,
+  diameter2: continuityExperienceConfig.variables.diameter2.initial,
 });
 
 function derivePhysics(current) {
   return continuityFromDiameters(current);
 }
 
-function bindRange(element, key) {
-  element.addEventListener('input', () => {
-    state.set({ [key]: Number(element.value) });
+for (const [key, control] of Object.entries(controls)) {
+  const variable = continuityExperienceConfig.variables[key];
+  bindSlider({
+    input: control.input,
+    output: control.output,
+    format: (value) => `${value.toFixed(control.decimals)} ${variable.unit}`,
+    onChange: (value) => state.set({ [key]: value }),
   });
 }
 
-bindRange(elements.diameter1, 'diameter1');
-bindRange(elements.velocity1, 'velocity1');
-bindRange(elements.diameter2, 'diameter2');
-
-function renderUI(current, physics) {
-  elements.d1Value.textContent = `${current.diameter1.toFixed(2)} m`;
-  elements.v1Value.textContent = `${current.velocity1.toFixed(1)} m/s`;
-  elements.d2Value.textContent = `${current.diameter2.toFixed(2)} m`;
+function renderUI(physics) {
   elements.velocity2.textContent = `${physics.velocity2.toFixed(2)} m/s`;
   elements.flowRate.textContent = `${physics.flowRate.toFixed(4)} m³/s`;
 }
 
-function setupCanvas(canvas) {
-  const context = canvas.getContext('2d');
-
-  function resize() {
-    const rect = canvas.getBoundingClientRect();
-    const ratio = Math.max(1, window.devicePixelRatio || 1);
-    canvas.width = Math.round(rect.width * ratio);
-    canvas.height = Math.round(rect.height * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    return { width: rect.width, height: rect.height };
-  }
-
-  return { context, resize };
-}
-
-const canvas = setupCanvas(elements.canvas);
-let canvasSize = canvas.resize();
+let canvasSize;
+let renderAfterResize = () => {};
+const canvas = createResponsiveCanvas(elements.canvas, {
+  onResize(size) {
+    canvasSize = size;
+    renderAfterResize();
+  },
+});
 
 function drawArrow(ctx, x, y, length) {
   ctx.beginPath();
@@ -75,13 +84,16 @@ function drawArrow(ctx, x, y, length) {
 function renderFlow(current, physics) {
   const { context: ctx } = canvas;
   const { width, height } = canvasSize;
-  ctx.clearRect(0, 0, width, height);
+  canvas.clear();
 
   const centerY = height / 2;
   const leftX = width * 0.08;
   const neckStart = width * 0.48;
   const rightX = width * 0.92;
-  const maxDiameter = 0.30;
+  const maxDiameter = Math.max(
+    continuityExperienceConfig.variables.diameter1.max,
+    continuityExperienceConfig.variables.diameter2.max,
+  );
   const maxPipeHeight = Math.min(height * 0.58, 180);
   const h1 = maxPipeHeight * current.diameter1 / maxDiameter;
   const h2 = maxPipeHeight * current.diameter2 / maxDiameter;
@@ -125,14 +137,9 @@ function renderFlow(current, physics) {
 
 function render(current) {
   const physics = derivePhysics(current);
-  renderUI(current, physics);
+  renderUI(physics);
   renderFlow(current, physics);
 }
 
 state.subscribe(render, { immediate: true });
-
-const resizeObserver = new ResizeObserver(() => {
-  canvasSize = canvas.resize();
-  render(state.get());
-});
-resizeObserver.observe(elements.canvas);
+renderAfterResize = () => render(state.get());
